@@ -116,12 +116,14 @@ export function look(track, reading, now) {
 
 // The last minute in BARS steps, oldest first: a speed, or null where there is no reading.
 export function barsOf(points, now) {
-  const step = HISTORY / BARS;
-  return Array.from({ length: BARS }, (_, i) => {
+  // One pass over both, as both go oldest first: a card asks this for every row, inside the time Herdr gives a mod.
+  const step = HISTORY / BARS, bars = [];
+  for (let i = 0, k = -1; i < BARS; i++) {
     const t = now - (BARS - 1 - i) * step;
-    for (let k = points.length - 1; k >= 0; k--) if (points[k].t <= t) return t - points[k].t <= FRESH ? points[k].v : null;
-    return null;
-  });
+    while (k + 1 < points.length && points[k + 1].t <= t) k++;
+    bars.push(k >= 0 && t - points[k].t <= FRESH ? points[k].v : null);
+  }
+  return bars;
 }
 
 // --- what shows ---
