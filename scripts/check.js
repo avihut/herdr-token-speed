@@ -6,10 +6,14 @@ import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { stage } from "./stage.js";
 
-const check = (folder, what) => new Promise((done) => execFile("herdr-app", ["check", folder], (error, stdout, stderr) => {
-  if (error) { console.error(`${what}: ${(stderr || stdout || error.message).trim()}`); process.exitCode = 1; } else console.log(`${what}: ok`);
-  done();
-}));
+// On a busy computer the checker can miss its own start deadline, which says nothing about the mod, so that alone is tried again.
+const LATE = /did not connect before its deadline/, TRIES = 4;
+const run = (folder) => new Promise((done) => execFile("herdr-app", ["check", folder], (error, stdout, stderr) => done(error ? (stderr || stdout || error.message).trim() : null)));
+const check = async (folder, what) => {
+  let wrong;
+  for (let i = 0; i < TRIES; i++) if (!LATE.test((wrong = await run(folder)) ?? "")) break;
+  if (wrong) { console.error(`${what}: ${wrong}`); process.exitCode = 1; } else console.log(`${what}: ok`);
+};
 const temp = mkdtempSync(join(tmpdir(), "herdr-token-speed-"));
 try {
   writeFileSync(join(temp, "package.json"), '{ "type": "module" }');
