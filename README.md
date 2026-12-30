@@ -21,7 +21,9 @@ No harness but Claude Code shows a count while it writes, so no other one gets a
 
 The counter is Claude Code's own estimate. Over 123 replies from 13 agents (Claude Code 2.1.358), its growth came to 99.5% of what the session logs recorded afterwards, with the middle reply at 100% and four in five between 85% and 114%. Some output arrives in one step at the end of a reply, so a speed can jump for a few seconds. Above 1,000 the counter moves in steps of 100.
 
-Only the counter's **growth** is counted. Its total starts again each turn, and sometimes in the middle of one.
+Only the counter's **growth** is counted. Its total starts again each turn, and sometimes in the middle of one. The last second or two of a turn isn't seen, because the counter goes away with the spinner.
+
+The item's own counting was also run against 10 agents for two and a half minutes: 61,812 tokens counted, 61,903 in the logs, measured between the same replies. A single agent over that short a time can be off by a third either way.
 
 ## Telling the states apart
 

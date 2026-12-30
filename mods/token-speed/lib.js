@@ -27,7 +27,7 @@ export function probeOf(text) {
 const UNIT = { h: 3600, m: 60, s: 1 }, TIMES = { "": 1, k: 1000, m: 1000000 };
 
 // "(1m 3s · ↓ 6.9k tokens · thinking)" as { elapsed, tok, thinking }. `tok` is null when there is a time and no count, and the
-// whole is null when it isn't a status at all.
+// whole is null when it isn't a status at all. `odd` marks something that reads like a count in words this doesn't know.
 export function statusOf(paren) {
   const m = /^\(([^()]*)\)\s*$/.exec(paren ?? "");
   if (!m) return null;
@@ -37,7 +37,8 @@ export function statusOf(paren) {
   const elapsed = [...time.matchAll(/(\d+)([hms])/g)].reduce((s, [, n, u]) => s + n * UNIT[u], 0);
   const count = parts.map((p) => /^[↓↑]?\s*([\d.,]+)([km]?)\s*tokens$/.exec(p)).find(Boolean);
   const tok = count ? Number(count[1].replace(/,/g, "")) * TIMES[count[2]] : null;
-  return { elapsed, tok: Number.isFinite(tok) ? tok : null, thinking: parts.some((p) => /\bthink/i.test(p)) };
+  const known = Number.isFinite(tok) ? tok : null;
+  return { elapsed, tok: known, odd: known === null && parts.some((p) => /tok|[↓↑]/i.test(p)), thinking: parts.some((p) => /\bthink/i.test(p)) };
 }
 
 // --- one agent's track ---
@@ -84,6 +85,12 @@ export function look(track, reading, now) {
   if (!counted) {
     // Turn finished, shells still running: no spinner and nothing to interrupt. It isn't writing.
     if (reading && !reading.spinner && !reading.active) return rest(track, now);
+    // A turn that has shown a count and now shows its time alone is waiting on agents or tools.
+    if (status && !status.odd && track.counter && Math.abs(now - status.elapsed * 1000 - track.counter.turn) <= 8000) {
+      track.unreadFrom = null;
+      sample(track, now);
+      return settle(track, now, "waiting", speedAt(track.hist, now) ?? 0);
+    }
     track.unreadFrom ??= now;
     if (now - track.unreadFrom >= UNREAD || (status && status.elapsed * 1000 >= UNREAD)) return settle(track, now, "unread", null);
     // A young turn with a time and no count has written nothing yet. Anything else is a passing frame: keep what was there.

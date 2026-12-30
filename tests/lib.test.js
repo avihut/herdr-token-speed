@@ -12,10 +12,11 @@ const spinner = (elapsed, tok, more = "") => ({ active: true, spinner: true, par
 const run = (track, readings, from = 1000000) => readings.map(([elapsed, tok], i) => look(track, spinner(elapsed, tok), from + i * 2000).speed);
 
 test("the bracket beside the spinner", () => {
-  assert.deepEqual(statusOf("(1m 3s · ↓ 6.9k tokens · thinking with high effort)"), { elapsed: 63, tok: 6900, thinking: true });
-  assert.deepEqual(statusOf("(1h 2m 3s · ↑ 1.2m tokens)"), { elapsed: 3723, tok: 1200000, thinking: false });
-  assert.deepEqual(statusOf("(12s · ↓ 387 tokens)"), { elapsed: 12, tok: 387, thinking: false });
-  assert.deepEqual(statusOf("(4s)"), { elapsed: 4, tok: null, thinking: false });
+  assert.deepEqual(statusOf("(1m 3s · ↓ 6.9k tokens · thinking with high effort)"), { elapsed: 63, tok: 6900, odd: false, thinking: true });
+  assert.deepEqual(statusOf("(1h 2m 3s · ↑ 1.2m tokens)"), { elapsed: 3723, tok: 1200000, odd: false, thinking: false });
+  assert.deepEqual(statusOf("(12s · ↓ 387 tokens)"), { elapsed: 12, tok: 387, odd: false, thinking: false });
+  assert.deepEqual(statusOf("(4s)"), { elapsed: 4, tok: null, odd: false, thinking: false });
+  assert.equal(statusOf("(2m 10s · 3k tok out)").odd, true);
   assert.equal(statusOf("(esc to interrupt)"), null);
   assert.equal(statusOf(""), null);
 });
@@ -79,6 +80,15 @@ test("a screen that can't be read says so after a while, and never zero", () => 
   look(lost, null, 0);
   look(lost, null, 46000);
   assert.equal(lost.state, "unread");
+});
+
+test("a long turn that stops showing its count is waiting, not unreadable", () => {
+  const track = newTrack();
+  look(track, spinner(900, 19000), 1000000);
+  look(track, spinner(902, 19200), 1002000);
+  for (let t = 4; t <= 80; t += 2) look(track, spinner(900 + t, null), 1000000 + t * 1000);
+  assert.equal(track.state, "waiting");
+  assert.equal(track.speed, 0);
 });
 
 test("a young turn with no count yet has written nothing", () => {
