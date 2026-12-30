@@ -12,7 +12,7 @@ export function stage(to, names, { light = false, icons } = {}) {
   writeFileSync(join(to, "host.js"), `import { theme as real } from "herdr";
 const LIGHT = { chrome: "#f4f4f5", popover: "#ffffff", border: "#dcdce0", dim: "#8b8b94", muted: "#62626b", foreground: "#1c1c21", hover: "#e6e6ea", input: "#d5d5db", blocked: "#c93a3a", working: "#a86a00", accent: "#2563c9" };
 export const theme = () => (${light} ? LIGHT : real());
-export const agents = () => [], terminals = () => [], window = () => ({ visible: false }), exec = () => new Promise(() => {});`);
+export const run = () => null, agents = () => [], terminals = () => [], window = () => ({ visible: false }), exec = () => new Promise(() => {});`);
   writeFileSync(join(to, "main.js"), `import { View, div } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
 import { TokenSpeed } from "./item.js";

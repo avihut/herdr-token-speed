@@ -3,7 +3,8 @@
 How fast your coding agents are writing, in tokens per second, in [Herdr](https://herdr.dev)'s bottom bar.
 
 - **In the bar:** a gauge and the total, such as `190 tok/s`, updated every 2 seconds. It can also draw the last 40 seconds beside the number.
-- **Point at it** for a card with a row per agent: its space, harness, model, speed and the last minute. A click keeps the card open, and so does **Token speed** in the command palette.
+- **Point at it** for a card with a row per agent: its space, harness, model, speed and the last minute. A click on the item keeps the card open, and so does **Token speed** in the command palette.
+- **Click an agent's row** to go to it.
 - **Number or graph.** Right-click the item, use the switch in the card, or **Token speed: number or graph** in the command palette.
 
 ## What each harness gets

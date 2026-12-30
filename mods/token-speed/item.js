@@ -1,11 +1,11 @@
 // How fast your agents are writing, as an item for a bar: a gauge and "190 tok/s". Its card has a row per agent with its speed and
-// the last minute. Claude Code's speed is live, from the counter on each agent's screen; Codex and OpenCode show the average of
+// the last minute, and a click on a row goes to that agent. Claude Code's speed is live, from the counter on each agent's screen; Codex and OpenCode show the average of
 // their last finished reply.
 //
 // A bar of your own can hold it: `this.speed = new TokenSpeed(cx)` in init, and `this.speed.item()` in render.
 import { div, image, svg } from "gpui-kit";
 import { h_flex, v_flex, Popup } from "gpui-base";
-import { agents, exec, terminals, theme, window } from "herdr";
+import { agents, exec, run, terminals, theme, window } from "herdr";
 import { AVERAGED, EVERY, LIVE, barsOf, codexAverage, look, newTrack, opencodeAverage, probeOf, rest, say, viewOf } from "./lib.js";
 import { CODEX, OPENCODE, SCREENS } from "./probe.js";
 import { pointerGone, pointerMoved, within } from "./pointer.js";
@@ -94,6 +94,12 @@ export class TokenSpeed {
     cx.notify();
   }
 
+  // To the agent's pane, in whichever space and tab it is. The card would cover it, so it closes.
+  go(address, cx) {
+    this.pin(false, cx);
+    run("pane.focus", { terminal: address });
+  }
+
   // How the item looks in the bar: the "number" alone or with a "graph" of the last minute. It's remembered.
   wear(how, cx) {
     this.look = how;
@@ -170,7 +176,7 @@ export class TokenSpeed {
     if (view.kind === "none") return card.child(div().text_color(t.muted).child("No agents are running in Herdr."));
     if (view.bars?.some((v) => v !== null)) card.child(this.graph(t, view.bars, { bars: 30, height: 28, scale: scaleOf(view.bars), wide: true }));
     const scale = scaleOf(view.rows.flatMap((r) => r.bars ?? []));
-    if (view.rows.length) card.child(v_flex().gap(7).children(view.rows.map((r) => this.row(t, r, scale))));
+    if (view.rows.length) card.child(v_flex().gap(3).children(view.rows.map((r) => this.row(t, r, scale))));
     else card.child(div().text_color(t.muted).child("No agent is writing right now."));
     const notes = [];
     if (view.more) notes.push(`And ${view.more} more.`);
@@ -190,7 +196,8 @@ export class TokenSpeed {
       : r.state === "average" ? h_flex().gap(3).child(div().font_medium().child(r.average ? say(r.average.speed) : "–")).child(div().text_color(t.muted).child("avg"))
         : div().text_color(r.state === "unread" || r.state === "blocked" ? t.working : t.dim)
           .child({ unread: "can't read", blocked: "waiting", starting: "…", quiet: "idle", unsupported: "not live" }[r.state]);
-    return h_flex().id(`token-speed-${r.key}`).gap(8).items_center()
+    return h_flex().id(`token-speed-${r.key}`).gap(8).items_center().mx(-6).px(6).py(2).rounded(5).cursor_pointer().hover((s) => s.bg(t.hover))
+      .on_click((_e, cx) => this.go(r.key, cx))
       .tooltip(tooltipOf(r))
       .child(div().w(13).flex_none().child(this.logo(t, r.logo)))
       .child(div().flex_1().min_w(0).truncate().child(r.name))
