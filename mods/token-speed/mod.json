@@ -1,0 +1,8 @@
+{
+  "place": "none",
+  "title": "Token speed",
+  "palette": [
+    { "title": "Token speed", "command": "token-speed.show", "words": "tokens per second throughput agents live" },
+    { "title": "Token speed: number or graph", "command": "token-speed.look", "words": "tokens menu bar appearance" }
+  ]
+}

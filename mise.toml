@@ -1,0 +1,33 @@
+[tools]
+node = "24"
+
+[tasks.test]
+description = "Test what the item decides"
+run = "node --test tests/*.test.js"
+
+[tasks.check]
+description = "Load the mod in Herdr and draw each of its states"
+run = "node scripts/check.js"
+
+[tasks.install]
+description = "Copy the mod into Herdr"
+depends = ["test", "check"]
+# mod.json first: Herdr docks a mod without one into the shown layout.
+run = '''
+to="${HERDR_APP_HOME:-$HOME/.config/herdr-app}/mods/token-speed"
+mkdir -p "$to" && cp mods/token-speed/mod.json "$to/" && cp -R mods/token-speed/. "$to/"
+'''
+
+[tasks.place]
+description = "Put the item in a layout's status bar: mise run place <layout>"
+run = "node scripts/place.js"
+
+[tasks.embed]
+description = "Copy the item into a bar mod of your own, which then draws it: mise run embed <mod>"
+depends = ["test", "check"]
+usage = 'arg "<mod>"'
+run = '''
+mod="${HERDR_APP_HOME:-$HOME/.config/herdr-app}/mods/${usage_mod?}"
+[ -f "$mod/main.js" ] || { echo "There is no mod at $mod" >&2; exit 1; }
+mkdir -p "$mod/token-speed" && for f in lib.js probe.js pointer.js item.js gauge.svg; do cp "mods/token-speed/$f" "$mod/token-speed/"; done
+'''
