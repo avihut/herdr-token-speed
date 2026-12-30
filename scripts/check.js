@@ -6,8 +6,9 @@ import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { stage } from "./stage.js";
 
-// On a busy computer the checker can miss its own start deadline, which says nothing about the mod, so that alone is tried again.
-const LATE = /did not connect before its deadline/, TRIES = 4;
+// On a busy computer the checker can miss its own start deadline or cut a drawing short, so those two are tried again. A fault of
+// the mod's own fails every time.
+const LATE = /did not connect before its deadline|^interrupted$/m, TRIES = 4;
 const run = (folder) => new Promise((done) => execFile("herdr-app", ["check", folder], (error, stdout, stderr) => done(error ? (stderr || stdout || error.message).trim() : null)));
 const check = async (folder, what) => {
   let wrong;

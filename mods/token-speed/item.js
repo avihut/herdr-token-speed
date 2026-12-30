@@ -141,12 +141,15 @@ export class TokenSpeed {
   }
 
   // Bars of a speed over time. No reading is a hole, zero is a dot on the floor.
-  graph(t, values, { bars, height, scale, ink }) {
+  // `wide` spreads the bars over the whole width it has.
+  graph(t, values, { bars, height, scale, ink, wide = false }) {
     const some = values.slice(-bars);
-    return h_flex().flex_none().h(height).gap(1).items_end().children(some.map((v) =>
-      div().w(2).flex_none().when(v === null, (el) => el.h(0))
-        .when(v !== null && v <= 0, (el) => el.h(1).bg(t.input))
-        .when(v > 0, (el) => el.h(Math.max(2, Math.round(height * Math.min(1, v / scale)))).bg(ink ?? t.accent))));
+    return h_flex().flex_none().h(height).gap(wide ? 3 : 1).items_end().when(wide, (el) => el.w_full()).children(some.map((v) => {
+      // A full card holds hundreds of these, so each is built in as few calls as it can be.
+      const bar = wide ? div().flex_1() : div().w(2).flex_none();
+      if (v === null) return bar.h(0);
+      return v <= 0 ? bar.h(1).bg(t.input) : bar.h(Math.max(2, Math.round(height * Math.min(1, v / scale)))).bg(ink ?? t.accent);
+    }));
   }
 
   logo(t, name) {
@@ -162,10 +165,10 @@ export class TokenSpeed {
       .on_mouse_down_out((e, cx) => { if (!within(this.boxes.item, e.position)) this.pin(false, cx); })
       .child(h_flex().gap(8).items_end()
         .child(div().flex_1().font_semibold().child("Token speed"))
-        .children(view && (view.kind === "speed") ? [div().text_size(22).font_semibold().child(say(view.total)), div().pb(3).text_color(t.muted).child("tok/s")] : this.words(t, view)));
+        .children(!view ? [] : view.kind === "speed" ? [div().text_size(22).font_semibold().child(say(view.total)), div().pb(3).text_color(t.muted).child("tok/s")] : this.words(t, view)));
     if (!view) return card.child(div().text_color(t.muted).child("Reading your agents…"));
     if (view.kind === "none") return card.child(div().text_color(t.muted).child("No agents are running in Herdr."));
-    if (view.bars) card.child(this.graph(t, view.bars, { bars: 30, height: 28, scale: scaleOf(view.bars) }).gap(11).w_full().justify_end());
+    if (view.bars?.some((v) => v !== null)) card.child(this.graph(t, view.bars, { bars: 30, height: 28, scale: scaleOf(view.bars), wide: true }));
     const scale = scaleOf(view.rows.flatMap((r) => r.bars ?? []));
     if (view.rows.length) card.child(v_flex().gap(7).children(view.rows.map((r) => this.row(t, r, scale))));
     else card.child(div().text_color(t.muted).child("No agent is writing right now."));
