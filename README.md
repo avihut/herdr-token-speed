@@ -2,7 +2,7 @@
 
 How fast your coding agents are writing, in tokens per second, in [Herdr](https://herdr.dev)'s bottom bar.
 
-<img src="preview.png" width="452" alt="The token speed card above its item in the bar: a total of 203 tokens a second, its graph, and a row for each agent with its speed. Made-up agents.">
+<img src="preview.png" width="468" alt="The token speed card above its item in the bar: a total of 203 tokens a second, its graph, and a row for each agent with its speed. Made-up agents.">
 
 - **In the bar:** a gauge and the total, such as `190 tok/s`, updated every 2 seconds. It can also draw the last 40 seconds beside the number.
 - **Point at it** for a card with a row per agent: its space, harness, model, speed and the last minute. A click on the item keeps the card open, and so does **Token speed** in the command palette.
