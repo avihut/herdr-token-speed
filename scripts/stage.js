@@ -6,13 +6,13 @@ import { join } from "node:path";
 export function stage(to, names, { light = false, icons } = {}) {
   const mod = join(import.meta.dirname, "../mods/token-speed");
   mkdirSync(to, { recursive: true });
-  for (const f of ["mod.json", "lib.js", "probe.js", "pointer.js", "gauge.svg"]) cpSync(join(mod, f), join(to, f));
+  for (const f of ["mod.json", "lib.js", "probe.js", "glass.js", "pointer.js", "gauge.svg"]) cpSync(join(mod, f), join(to, f));
   cpSync(join(import.meta.dirname, "states.js"), join(to, "states.js"));
   writeFileSync(join(to, "item.js"), readFileSync(join(mod, "item.js"), "utf8").replace('from "herdr"', 'from "./host.js"'));
-  writeFileSync(join(to, "host.js"), `import { theme as real } from "herdr";
+  writeFileSync(join(to, "host.js"), `import { theme as real, settings as real2 } from "herdr";
 const LIGHT = { chrome: "#f4f4f5", popover: "#ffffff", border: "#dcdce0", dim: "#8b8b94", muted: "#62626b", foreground: "#1c1c21", hover: "#e6e6ea", input: "#d5d5db", blocked: "#c93a3a", working: "#a86a00", accent: "#2563c9" };
 export const theme = () => (${light} ? LIGHT : real());
-export const run = () => null, agents = () => [], terminals = () => [], window = () => ({ visible: false }), exec = () => new Promise(() => {});`);
+export const settings = () => ({ ...real2(), dark: ${!light} }), run = () => null, agents = () => [], terminals = () => [], window = () => ({ visible: false }), exec = () => new Promise(() => {});`);
   writeFileSync(join(to, "main.js"), `import { View, div } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
 import { TokenSpeed } from "./item.js";

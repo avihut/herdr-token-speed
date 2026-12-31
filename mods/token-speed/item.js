@@ -5,9 +5,10 @@
 // A bar of your own can hold it: `this.speed = new TokenSpeed(cx)` in init, and `this.speed.item()` in render.
 import { div, image, svg } from "gpui-kit";
 import { h_flex, v_flex, Popup } from "gpui-base";
-import { agents, exec, run, terminals, theme, window } from "herdr";
+import { agents, exec, run, settings, terminals, theme, window } from "herdr";
 import { AVERAGED, EVERY, LIVE, barsOf, codexAverage, look, newTrack, opencodeAverage, probeOf, rest, say, viewOf } from "./lib.js";
 import { CODEX, OPENCODE, SCREENS } from "./probe.js";
+import { glassOf, paneOf } from "./glass.js";
 import { pointerGone, pointerMoved, within } from "./pointer.js";
 
 const WIDTH = 440, LOOK = "token-speed.look", AVERAGE_EVERY = 10000, LEAST_SCALE = 50;
@@ -115,11 +116,11 @@ export class TokenSpeed {
     this.boxes[part] = e.bounds;
     if (this.watch) return;
     let on = 0, away = 0;
-    this.watch = cx.timer.every(100, (cx) => {
+    this.watch = cx.timer.every(40, (cx) => {
       if (!pointerGone([this.boxes.item, this.open && this.boxes.card])) {
         away = 0;
-        if (++on >= 2 && !this.open) { this.open = true; cx.notify(); }
-      } else if (++away >= (this.open ? 3 : 1)) this.pin(this.pinned, cx);
+        if (++on >= 3 && !this.open) { this.open = true; cx.notify(); }
+      } else if (++away >= (this.open ? 7 : 2)) this.pin(this.pinned, cx);
     });
   }
 
@@ -163,10 +164,9 @@ export class TokenSpeed {
     return PICTURES.has(name) ? image(at).size(13).flex_none() : svg(at).size(13).flex_none().text_color(INK[name] ?? t.muted);
   }
 
-  card(t) {
-    const view = this.view;
-    const card = v_flex().id("token-speed-card").w(WIDTH).mb(7).px(14).py(12).gap(10).rounded(8).border(1).border_color(t.border).bg(t.popover).shadow_lg()
-      .text_size(12).text_color(t.foreground)
+  card(theme) {
+    const t = glassOf(theme, !settings().dark), view = this.view;
+    const card = paneOf(v_flex(), div, t).id("token-speed-card").w(WIDTH).mb(7).px(14).py(13).gap(10).text_size(12)
       .on_mouse_move((e, cx) => this.over("card", e, cx))
       .on_mouse_down_out((e, cx) => { if (!within(this.boxes.item, e.position)) this.pin(false, cx); })
       .child(h_flex().gap(8).items_end()
@@ -196,7 +196,7 @@ export class TokenSpeed {
       : r.state === "average" ? h_flex().gap(3).child(div().font_medium().child(r.average ? say(r.average.speed) : "–")).child(div().text_color(t.muted).child("avg"))
         : div().text_color(r.state === "unread" || r.state === "blocked" ? t.working : t.dim)
           .child({ unread: "can't read", blocked: "waiting", starting: "…", quiet: "idle", unsupported: "not live" }[r.state]);
-    return h_flex().id(`token-speed-${r.key}`).gap(8).items_center().mx(-6).px(6).py(2).rounded(5).cursor_pointer().hover((s) => s.bg(t.hover))
+    return h_flex().id(`token-speed-${r.key}`).gap(8).items_center().mx(-6).px(6).py(2).rounded(8).cursor_pointer().hover((s) => s.bg(t.hover))
       .on_click((_e, cx) => this.go(r.key, cx))
       .tooltip(tooltipOf(r))
       .child(div().w(13).flex_none().child(this.logo(t, r.logo)))
@@ -207,9 +207,9 @@ export class TokenSpeed {
   }
 
   looks(t) {
-    return h_flex().flex_none().p(2).gap(2).rounded(6).bg(t.hover).children(["number", "graph"].map((how) => {
+    return h_flex().flex_none().p(2).gap(2).rounded(12).bg(t.hover).children(["number", "graph"].map((how) => {
       const on = how === this.look;
-      return div().id(`token-speed-${how}`).px(7).py(1).rounded(4).cursor_pointer().when(on, (el) => el.bg(t.input).text_color(t.foreground))
+      return div().id(`token-speed-${how}`).px(8).py(1).rounded(10).cursor_pointer().when(on, (el) => el.bg(t.input).text_color(t.foreground))
         .when(!on, (el) => el.hover((s) => s.text_color(t.foreground))).on_click((_e, cx) => this.wear(how, cx)).child(how === "graph" ? "Graph" : "Number");
     }));
   }

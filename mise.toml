@@ -29,5 +29,5 @@ usage = 'arg "<mod>"'
 run = '''
 mod="${HERDR_APP_HOME:-$HOME/.config/herdr-app}/mods/${usage_mod?}"
 [ -f "$mod/main.js" ] || { echo "There is no mod at $mod" >&2; exit 1; }
-mkdir -p "$mod/token-speed" && for f in lib.js probe.js pointer.js item.js gauge.svg; do cp "mods/token-speed/$f" "$mod/token-speed/"; done
+mkdir -p "$mod/token-speed" && for f in lib.js probe.js glass.js pointer.js item.js gauge.svg; do cp "mods/token-speed/$f" "$mod/token-speed/"; done
 '''
